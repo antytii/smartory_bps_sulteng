@@ -11,7 +11,12 @@ class Inventory extends Model
 {
     use HasFactory;
     protected $table = 'master_barang';
+    
+    // PERBAIKAN: Beri tahu Laravel kalau KodeBarang ini Auto-Increment dan Angka
     protected $primaryKey = 'KodeBarang';
+    public $incrementing = true;
+    protected $keyType = 'int';
+    
     public $timestamps = false;
 
     // Menambahkan NoBMN agar bisa diisi secara massal

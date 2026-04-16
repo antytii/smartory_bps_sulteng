@@ -4,7 +4,6 @@
 {{-- Content --}}
 @section('content')
     <div class="container-fluid">
-        <!-- row -->
         <div class="row">
             <div class="col-12">
                 @if (Session::get('success'))
@@ -32,7 +31,7 @@
                         <button type="button" class="close h-100" data-dismiss="alert" aria-label="Close"><span><i
                                     class="mdi mdi-close"></i></span>
                         </button>
-                        <strong>Gagak!</strong> {{ Session::get('fail') }}
+                        <strong>Gagal!</strong> {{ Session::get('fail') }}
                     </div>
                 @endif
                 <div class="card">
@@ -47,7 +46,7 @@
                                     <div class="row">
                                         <label class="align-self-center mr-3" for="KodeBarang">Bulan
                                         </label>
-                                        <select id="bulan1" name="bulan">
+                                        <select id="bulanUser" name="bulan">
                                             <option value="0">Semua</option>
                                             <option value="01">Januari</option>
                                             <option value="02">Februari</option>
@@ -68,7 +67,7 @@
                                     <div class="row">
                                         <label class="align-self-center mr-3" for="KodeBarang">Tahun
                                         </label>
-                                        <select id="tahun1" name="tahun">
+                                        <select id="tahunUser" name="tahun">
                                             <option value="0">Semua</option>
                                             @php
                                                 $tmp = [];
@@ -92,7 +91,6 @@
                                 <thead>
                                     <tr>
                                         <th>Kode Barang</th>
-                                        {{-- <th>Nama</th> --}}
                                         <th>Barang</th>
                                         <th>Lokasi</th>
                                         <th>Tanggal</th>
@@ -104,12 +102,8 @@
                                 <tbody>
                                     @foreach ($complaints as $comp)
                                         <tr>
-                                            <td><a
-                                                    href="/inventory-detail/{{ $comp['KodeBarang'] }}">{{ $comp['KodeBarang'] }}</a>
-                                            </td>
-                                            <td><a
-                                                    href="/inventory-detail/{{ $comp['KodeBarang'] }}">{{ $comp->inventory->NamaBarang }}</a>
-                                            </td>
+                                            <td><a href="/inventory-detail/{{ $comp['KodeBarang'] }}">{{ $comp['KodeBarang'] }}</a></td>
+                                            <td><a href="/inventory-detail/{{ $comp['KodeBarang'] }}">{{ $comp->inventory->NamaBarang }}</a></td>
                                             <td>{{ $comp->inventory->room->Ruangan }}</td>
                                             <td>{{ $comp->CreatedAt->format('d-m-Y') }}</td>
                                             <td>{{ $comp['Keluhan'] }}</td>
@@ -123,12 +117,12 @@
                                                 @endif
                                             </td>
                                             <td>
+                                                {{-- PERBAIKAN: IF dipindah ke sini agar menyembunyikan SELURUH tombol --}}
+                                                @if ($comp->Status == 1)
                                                 <div class="dropdown">
-                                                    <button type="button" class="btn btn-success light sharp"
-                                                        data-toggle="dropdown">
+                                                    <button type="button" class="btn btn-success light sharp" data-toggle="dropdown">
                                                         <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
-                                                            <g stroke="none" stroke-width="1" fill="none"
-                                                                fill-rule="evenodd">
+                                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                                                 <rect x="0" y="0" width="24" height="24" />
                                                                 <circle fill="#000000" cx="5" cy="12" r="2" />
                                                                 <circle fill="#000000" cx="12" cy="12" r="2" />
@@ -137,19 +131,15 @@
                                                         </svg>
                                                     </button>
                                                     <div class="dropdown-menu">
-                                                        @if ($comp->Status == 1)
-                                                            <a class="dropdown-item"
-                                                                href="/keluhan/{{ $comp->ID }}/edit">Edit</a>
-                                                            <form action="/keluhan/{{ $comp->ID }}" method="post"
-                                                                id="del_confirm">
-                                                                @method('delete')
-                                                                @csrf
-                                                                <button class="dropdown-item"
-                                                                    onclick="return confirm_del()">Hapus</button>
-                                                            </form>
-                                                        @endif
+                                                        <a class="dropdown-item" href="/keluhan/{{ $comp->ID }}/edit">Edit</a>
+                                                        <form action="/keluhan/{{ $comp->ID }}" method="post" id="del_confirm">
+                                                            @method('delete')
+                                                            @csrf
+                                                            <button class="dropdown-item" onclick="return confirm_del()">Hapus</button>
+                                                        </form>
                                                     </div>
                                                 </div>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
@@ -161,4 +151,47 @@
             </div>
         </div>
     </div>
+
+    {{-- SCRIPT KHUSUS USER PEGAWAI --}}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            setTimeout(function() {
+                var table = $('#example3').DataTable();
+
+                // Kita panggil ID yang baru kita buat
+                $('#bulanUser, #tahunUser').on('change', function() {
+                    var bulan = $('#bulanUser').val();
+                    var tahun = $('#tahunUser').val();
+
+                    $.ajax({
+                        url: '/keluhan/list-user/' + bulan + '/' + tahun,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(data) {
+                            table.clear(); // Bersihkan isi tabel
+
+                            if(data.length > 0) {
+                                $.each(data, function(index, item) {
+                                    table.row.add([
+                                        item.KodeBarang,
+                                        item.Barang,
+                                        item.Lokasi,
+                                        item.Tanggal,
+                                        item.Detail,
+                                        item.Status,
+                                        item.act
+                                    ]); // Pas 7 Kolom sesuai urutan User
+                                });
+                            }
+                            table.draw(); // Gambar ulang tabel
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Gagal mengambil data: ", error);
+                        }
+                    });
+                });
+            }, 500); 
+        });
+    </script>
 @endsection

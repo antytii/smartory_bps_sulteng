@@ -3,7 +3,6 @@
 
 {{-- Content --}}
 @section('content')
-    <!-- row -->
     <div class="container-fluid">
         <div class="page-titles">
             <ol class="breadcrumb">
@@ -44,19 +43,21 @@
                 <div class="card">
                     <div class="card-body pb-1">
                         <div class="media mb-3 d-md-flex d-block">
+                            {{-- PERBAIKAN: Menggunakan optional() dan onerror untuk mencegah crash --}}
                             <a href="{!! url('/inventory-detail') !!}/{{ $trans['KodeBarang'] }}"><img
                                     class="rounded mr-3 mb-md-0 mb-3"
-                                    src="{{ asset('storage/' . $trans->inventory->Foto) }}" alt=""
+                                    src="{{ asset('storage/' . optional($trans->inventory)->Foto) }}" alt=""
+                                    onerror="this.onerror=null;this.src='{{ asset('images/profil-default.jpg') }}';"
                                     width="130"></a>
                             <div class="media-body col-lg-6 pl-0">
-                                <h4 class="text-primary">{{ $trans->inventory->NamaBarang }}</h4>
+                                <h4 class="text-primary">{{ optional($trans->inventory)->NamaBarang ?? 'Data Barang Terhapus' }}</h4>
                                 <div class="d-flex mb-3 align-items-center">
                                     @if ($trans->PemilikSebelumnya)
                                         <a href="{!! url('/pegawai') !!}/{{ $trans->PemilikSebelumnya }}">
                                             <img src="{{ asset('images/profil-default.jpg') }}" alt=""
                                                 width="30" class="rounded-circle mr-2">
                                             <span class="fs-14 text-black font-w500">
-                                                {{ $trans->employee->Nama }}
+                                                {{ optional($trans->employee)->Nama ?? 'Pegawai Terhapus' }}
                                             </span>
                                         </a>
                                     @else
@@ -68,7 +69,7 @@
                                             <img src="{{ asset('images/profil-default.jpg') }}" alt=""
                                                 width="30" class="rounded-circle mr-2">
                                             <span class="fs-14 text-black font-w500">
-                                                {{ $trans->employee1->Nama }}
+                                                {{ optional($trans->employee1)->Nama ?? 'Pegawai Terhapus' }}
                                             </span>
                                         </a>
                                     @else
@@ -79,31 +80,7 @@
                                     <li class="fs-14 mb-md-0 mb-3">Tanggal Transaksi :
                                         {{ $trans->CreatedAt->format('d-m-Y') }}</li>
                                 </ul>
-                                {{-- <h6 class="fs-16 font-w600"><a href="{!! url('/ecom-product-detail'); !!}"
-                                    class="text-black">{{ $main->inventory->NamaBarang }}</a></h6>
-                            <ul>
-                                <li class="fs-14 mb-md-0 mb-3">Tempat Pemeliharaan/Service :
-                                    {{ $main->TempatPemeliharaan }}</li>
-                                <li class="fs-14 mb-md-0 mb-3 mt-2">Catatan :
-                                    {{ $main->CatatanPemeliharaan }}</li>
-                            </ul> --}}
                             </div>
-                            {{-- <ul class="m-md-auto mt-2 pr-4">
-                            <li class="mb-2 text-nowrap"><i class="las la-calendar-times scale5 mr-3"></i><span
-                                    class="fs-14 text-black text-nowrap font-w500">{{ $main->TanggalMulai->format('Y-m-d') }}</span>
-                        </li>
-                        <li class="mb-2 text-nowrap"><i class="las la-calendar-check scale5 mr-3 text-success"></i><span
-                                class="text-nowrap fs-14 text-black font-w500">
-                                @if ($main->TanggalSelesai)
-                                {{ $main->TanggalSelesai }}
-                                @else
-                                Belum selesai
-                                @endif
-                            </span></li>
-                        <li class="text-nowrap"><i class="las la-money-bill-wave mr-3 scale5"
-                                aria-hidden="true"></i><span
-                                class="text-nowrap fs-14 text-black font-w500">{{ $main->Harga }}</span></li>
-                        </ul> --}}
                         </div>
                     </div>
                 </div>
@@ -196,8 +173,6 @@
                                 @method('put')
                                 @csrf
                                 <div class="col ml-auto text-center">
-                                    {{-- <button type="button" class="btn btn-sm btn-primary mb-1">Upload Surat
-                                        Pengadaan</button> --}}
                                     <input type="text" name="IdHist" id="IdHist" value="{{ $trans->ID }}"
                                         hidden>
                                     <input type="file" name="SuratTtd" id="SuratTtd">
@@ -238,6 +213,5 @@
                 }
             }
         });
-        // FilePond.create(document.querySelector('input[id="SuratTtd"]'));
     </script>
 @endsection

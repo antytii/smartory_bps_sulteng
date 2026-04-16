@@ -7,14 +7,13 @@ use Illuminate\Http\Request;
 use App\Models\TransactionComplaint;
 use Illuminate\Support\Facades\Auth;
 use App\Models\TransactionMaintenance;
+use App\Models\TransactionTransfer; // Model History
 use Illuminate\Support\Facades\Storage;
 
 class TransactionMaintenanceController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function index()
     {
@@ -32,8 +31,6 @@ class TransactionMaintenanceController extends Controller
 
     /**
      * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
      */
     public function create()
     {
@@ -52,9 +49,6 @@ class TransactionMaintenanceController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
     {
@@ -75,7 +69,7 @@ class TransactionMaintenanceController extends Controller
 
         if ($request->IdKeluhan) {
             $complaint = TransactionComplaint::find($request->IdKeluhan);
-            $complaint->Status = 2;
+            $complaint->Status = 2; // On Maintenance
             $complaint->save();
         }
 
@@ -88,9 +82,7 @@ class TransactionMaintenanceController extends Controller
 
     /**
      * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\TransactionMaintenance  $inventory
-     * @return \Illuminate\Http\Response
+     * INI FUNGSI YANG TADI KETINGGALAN
      */
     public function edit($id)
     {
@@ -110,10 +102,6 @@ class TransactionMaintenanceController extends Controller
 
     /**
      * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\TransactionMaintenance  $inventory
-     * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
     {
@@ -133,25 +121,35 @@ class TransactionMaintenanceController extends Controller
         }
         $save = $maint->save();
 
+        // 1. Update status keluhan jadi Finished (3)
         if ($maint->IdKeluhan) {
             $complaint = TransactionComplaint::find($maint->IdKeluhan);
-            $complaint->Status = 3;
+            $complaint->Status = 3; 
             $complaint->save();
         }
 
+        // 2. CATAT KE HISTORY OTOMATIS
+        if ($save && $request->TanggalSelesai) {
+            $invent = Inventory::find($maint->KodeBarang);
+            
+            $history = new TransactionTransfer;
+            $history->KodeBarang = $maint->KodeBarang;
+            $history->PemilikSebelumnya = null; 
+            $history->PemilikBaru = $invent->PemilikSekarang;
+            $history->Tahun = date('Y');
+            $history->SuratBast = 'Hasil Pemeliharaan: ' . $maint->TempatPemeliharaan; 
+            $history->save();
+        }
+
         if ($save) {
-            return redirect('/pemeliharaan/' . $maint->ID)->with('success', 'Pemeliharaan sudah diperbarui!');
+            return redirect('/pemeliharaan/' . $maint->ID)->with('success', 'Pemeliharaan sudah diperbarui & tercatat di History!');
         } else {
-            return redirect('/pemeliharaan/' . $maint->ID)->with('fail', 'Pemeliharaan gagal diperbarui!');
+            return redirect('/pemeliharaan/' . $maint->ID)->with('fail', 'Gagal memperbarui pemeliharaan!');
         }
     }
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\TransactionMaintenance  $inventory
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
     public function destroy($id)
     {
@@ -174,9 +172,6 @@ class TransactionMaintenanceController extends Controller
 
     /**
      * Display the specified resource.
-     *
-     * @param  \App\Models\TransactionMaintenance  $inventory
-     * @return \Illuminate\Http\Response
      */
     public function show($main)
     {
@@ -198,240 +193,56 @@ class TransactionMaintenanceController extends Controller
     {
         $arr = array();
         $main = TransactionMaintenance::all()->reverse();
-        if ($bulan == 0 && $tahun == 0) {
-            foreach ($main as $ma) {
-                if ($ma->TanggalSelesai) {
-                    if (strtotime($ma->TanggalSelesai) <= time()) {
-                        $status = '<span class="badge light badge-primary">Finished</span>';
-                    } else {
-                        $status = '<span class="badge light badge-success">On maintanance</span>';
-                    }
-                } else {
-                    $status = '<span class="badge light badge-success">On maintanance</span>';
-                }
+        
+        foreach ($main as $ma) {
+            $render = false;
+            if ($bulan == 0 && $tahun == 0) $render = true;
+            elseif ($bulan != 0 && $tahun == 0 && $ma->TanggalMulai->format('m') == $bulan) $render = true;
+            elseif ($bulan == 0 && $tahun != 0 && $ma->TanggalMulai->format('Y') == $tahun) $render = true;
+            elseif ($bulan != 0 && $tahun != 0 && $ma->TanggalMulai->format('m') == $bulan && $ma->TanggalMulai->format('Y') == $tahun) $render = true;
 
+            if ($render) {
+                // STATUS LANGSUNG CEK APAKAH TANGGAL SELESAI ADA
                 if ($ma->TanggalSelesai) {
+                    $status = '<span class="badge light badge-primary">Finished</span>';
                     $TanggalSelesai = $ma->TanggalSelesai->format('d-m-Y');
                 } else {
+                    $status = '<span class="badge light badge-success">On maintanance</span>';
                     $TanggalSelesai = '<span class="badge light badge-warning">Belum Selesai</span>';
                 }
 
                 $act = '<div class="dropdown">
-                                            <button type="button" class="btn btn-success light sharp"
-                                                data-toggle="dropdown">
-                                                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <rect x="0" y="0" width="24" height="24" />
-                                                        <circle fill="#000000" cx="5" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="12" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="19" cy="12" r="2" />
-                                                    </g>
-                                                </svg>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '">Lihat
-                                                    Detail</a>
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '/edit">Edit</a>
-                                                <form action="/pemeliharaan/' . $ma->ID . '" method="post">
-                                                    ' . method_field("delete") . '
-                                                    ' . csrf_field() . '
-                                                    <button class="dropdown-item"
-                                                        onclick="return confirm("are you sure?")">Hapus</button>
-                                                </form>
-                                            </div>
-                                        </div>';
+                            <button type="button" class="btn btn-success light sharp" data-toggle="dropdown">
+                                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
+                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                        <rect x="0" y="0" width="24" height="24" />
+                                        <circle fill="#000000" cx="5" cy="12" r="2" />
+                                        <circle fill="#000000" cx="12" cy="12" r="2" />
+                                        <circle fill="#000000" cx="19" cy="12" r="2" />
+                                    </g>
+                                </svg>
+                            </button>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="/pemeliharaan/' . $ma->ID . '">Lihat Detail</a>
+                                <a class="dropdown-item" href="/pemeliharaan/' . $ma->ID . '/edit">Edit</a>
+                                <form action="/pemeliharaan/' . $ma->ID . '" method="post">
+                                    ' . method_field("delete") . '
+                                    ' . csrf_field() . '
+                                    <button class="dropdown-item" onclick="return confirm(\'Apakah Anda yakin?\')">Hapus</button>
+                                </form>
+                            </div>
+                        </div>';
 
                 $a = array(
                     'KodeBarang' => '<a href="/inventory-detail/' . $ma->KodeBarang . '">' . $ma->KodeBarang . '</a>',
-                    'NamaBarang' => $ma->inventory->NamaBarang,
-                    'Lokasi' => $ma->inventory->room->Ruangan,
+                    'NamaBarang' => optional($ma->inventory)->NamaBarang ?? '-',
+                    'Lokasi' => optional($ma->inventory->room)->Ruangan ?? '-',
                     'TanggalMulai' => $ma->TanggalMulai->format('d-m-Y'),
                     'TanggalSelesai' => $TanggalSelesai,
                     'Status' => $status,
                     'act' => $act,
                 );
                 array_push($arr, $a);
-            }
-        } elseif ($bulan != 0 && $tahun == 0) {
-            foreach ($main as $ma) {
-                if ($ma->TanggalMulai->format('m') == $bulan) {
-                    if ($ma->TanggalSelesai) {
-                        if (strtotime($ma->TanggalSelesai) <= time()) {
-                            $status = '<span class="badge light badge-primary">Finished</span>';
-                        } else {
-                            $status = '<span class="badge light badge-success">On maintanance</span>';
-                        }
-                    } else {
-                        $status = '<span class="badge light badge-success">On maintanance</span>';
-                    }
-
-                    if ($ma->TanggalSelesai) {
-                        $TanggalSelesai = $ma->TanggalSelesai->format('d-m-Y');
-                    } else {
-                        $TanggalSelesai = '<span class="badge light badge-warning">Belum Selesai</span>';
-                    }
-
-                    $act =
-                        '<div class="dropdown">
-                                            <button type="button" class="btn btn-success light sharp"
-                                                data-toggle="dropdown">
-                                                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <rect x="0" y="0" width="24" height="24" />
-                                                        <circle fill="#000000" cx="5" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="12" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="19" cy="12" r="2" />
-                                                    </g>
-                                                </svg>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '">Lihat
-                                                    Detail</a>
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '/edit">Edit</a>
-                                                <form action="/pemeliharaan/' . $ma->ID . '" method="post">
-                                                    ' . method_field("delete") . '
-                                                    ' . csrf_field() . '
-                                                    <button class="dropdown-item"
-                                                        onclick="return confirm("are you sure?")">Hapus</button>
-                                                </form>
-                                            </div>
-                                        </div>';
-
-                    $a = array(
-                        'KodeBarang' => '<a href="/inventory-detail/' . $ma->KodeBarang . '">' . $ma->KodeBarang . '</a>',
-                        'NamaBarang' => $ma->inventory->NamaBarang,
-                        'Lokasi' => $ma->inventory->room->Ruangan,
-                        'TanggalMulai' => $ma->TanggalMulai->format('d-m-Y'),
-                        'TanggalSelesai' => $TanggalSelesai,
-                        'Status' => $status,
-                        'act' => $act,
-                    );
-                    array_push($arr, $a);
-                }
-            }
-        } elseif ($bulan == 0 && $tahun != 0) {
-            foreach ($main as $ma) {
-                if ($ma->TanggalMulai->format('Y') == $tahun) {
-                    if ($ma->TanggalSelesai) {
-                        if (strtotime($ma->TanggalSelesai) <= time()) {
-                            $status = '<span class="badge light badge-primary">Finished</span>';
-                        } else {
-                            $status = '<span class="badge light badge-success">On maintanance</span>';
-                        }
-                    } else {
-                        $status = '<span class="badge light badge-success">On maintanance</span>';
-                    }
-
-                    if ($ma->TanggalSelesai) {
-                        $TanggalSelesai = $ma->TanggalSelesai->format('d-m-Y');
-                    } else {
-                        $TanggalSelesai = '<span class="badge light badge-warning">Belum Selesai</span>';
-                    }
-
-                    $act =
-                        '<div class="dropdown">
-                                            <button type="button" class="btn btn-success light sharp"
-                                                data-toggle="dropdown">
-                                                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <rect x="0" y="0" width="24" height="24" />
-                                                        <circle fill="#000000" cx="5" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="12" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="19" cy="12" r="2" />
-                                                    </g>
-                                                </svg>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '">Lihat
-                                                    Detail</a>
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '/edit">Edit</a>
-                                                <form action="/pemeliharaan/' . $ma->ID . '" method="post">
-                                                    ' . method_field("delete") . '
-                                                    ' . csrf_field() . '
-                                                    <button class="dropdown-item"
-                                                        onclick="return confirm("are you sure?")">Hapus</button>
-                                                </form>
-                                            </div>
-                                        </div>';
-
-                    $a = array(
-                        'KodeBarang' => '<a href="/inventory-detail/' . $ma->KodeBarang . '">' . $ma->KodeBarang . '</a>',
-                        'NamaBarang' => $ma->inventory->NamaBarang,
-                        'Lokasi' => $ma->inventory->room->Ruangan,
-                        'TanggalMulai' => $ma->TanggalMulai->format('d-m-Y'),
-                        'TanggalSelesai' => $TanggalSelesai,
-                        'Status' => $status,
-                        'act' => $act,
-                    );
-                    array_push($arr, $a);
-                }
-            }
-        } elseif ($bulan != 0 && $tahun != 0) {
-            foreach ($main as $ma) {
-                if ($ma->TanggalMulai->format('m') == $bulan) {
-                    if ($ma->TanggalMulai->format('Y') == $tahun) {
-                        if ($ma->TanggalSelesai) {
-                            if (strtotime($ma->TanggalSelesai) <= time()) {
-                                $status = '<span class="badge light badge-primary">Finished</span>';
-                            } else {
-                                $status = '<span class="badge light badge-success">On maintanance</span>';
-                            }
-                        } else {
-                            $status = '<span class="badge light badge-success">On maintanance</span>';
-                        }
-
-                        if ($ma->TanggalSelesai) {
-                            $TanggalSelesai = $ma->TanggalSelesai->format('d-m-Y');
-                        } else {
-                            $TanggalSelesai = '<span class="badge light badge-warning">Belum Selesai</span>';
-                        }
-
-                        $act =
-                            '<div class="dropdown">
-                                            <button type="button" class="btn btn-success light sharp"
-                                                data-toggle="dropdown">
-                                                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <rect x="0" y="0" width="24" height="24" />
-                                                        <circle fill="#000000" cx="5" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="12" cy="12" r="2" />
-                                                        <circle fill="#000000" cx="19" cy="12" r="2" />
-                                                    </g>
-                                                </svg>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '">Lihat
-                                                    Detail</a>
-                                                <a class="dropdown-item"
-                                                    href="/pemeliharaan/' . $ma->ID . '/edit">Edit</a>
-                                                <form action="/pemeliharaan/' . $ma->ID . '" method="post">
-                                                    ' . method_field("delete") . '
-                                                    ' . csrf_field() . '
-                                                    <button class="dropdown-item"
-                                                        onclick="return confirm("are you sure?")">Hapus</button>
-                                                </form>
-                                            </div>
-                                        </div>';
-
-                        $a = array(
-                            'KodeBarang' => '<a href="/inventory-detail/' . $ma->KodeBarang . '">' . $ma->KodeBarang . '</a>',
-                            'NamaBarang' => $ma->inventory->NamaBarang,
-                            'Lokasi' => $ma->inventory->room->Ruangan,
-                            'TanggalMulai' => $ma->TanggalMulai->format('d-m-Y'),
-                            'TanggalSelesai' => $TanggalSelesai,
-                            'Status' => $status,
-                            'act' => $act,
-                        );
-                        array_push($arr, $a);
-                    }
-                }
             }
         }
         echo json_encode($arr);

@@ -201,32 +201,35 @@ class TransactionComplaintController extends Controller
             $matchBulan = ($bulan == 0) || ($co->CreatedAt->format('m') == $bulan);
             $matchTahun = ($tahun == 0) || ($co->CreatedAt->format('Y') == $tahun);
 
-            // Jika cocok dengan filter yang dipilih user
+            // Jika cocok dengan filter yang dipilih admin
             if ($matchBulan && $matchTahun) {
                 $status = '';
                 $add_act = '';
 
-                // Atur Status dan Tombol Aksi
+                // Atur Status dan Tombol Aksi Admin
                 if ($co->Status == 1) {
                     $status = '<span class="badge light badge-info">Waiting</span>';
-                    $add_act = '<a class="dropdown-item" href="/keluhan-pemeliharaan/' . $co->ID . '"><i class="las la-dot-circle mr-3 scale5 text-success"></i>Masukkan ke pemeliharaan</a>
+                    
+                    $add_act .= '<a class="dropdown-item" href="/keluhan-pemeliharaan/' . $co->ID . '"><i class="las la-dot-circle mr-3 scale5 text-success"></i>Masukkan ke pemeliharaan</a>
                         <form action="/keluhan/' . $co->ID . '" method="post">
                             ' . method_field("put") . '
                             ' . csrf_field() . '
                             <input type="text" class="form-control" id="menu" name="menu" value="selesai" hidden>
                             <button class="dropdown-item"><i class="las la-dot-circle mr-3 scale5 text-primary"></i>Selesai</button>
                         </form>
-                        <a class="dropdown-item" href="/keluhan/' . $co->ID . '/edit">Edit</a>
-                        <form action="/keluhan/' . $co->ID . '" method="post">
-                            ' . method_field("delete") . '
-                            ' . csrf_field() . '
-                            <button class="dropdown-item" onclick="return confirm(\'Apakah Anda yakin ingin menghapus keluhan ini?\')">Hapus</button>
-                        </form>';
+                        <a class="dropdown-item" href="/keluhan/' . $co->ID . '/edit">Edit</a>';
                 } elseif ($co->Status == 2) {
                     $status = '<span class="badge light badge-success">Maintanance</span>';
                 } elseif ($co->Status == 3) {
                     $status = '<span class="badge light badge-primary">Finished</span>';
                 }
+
+                // Tombol Hapus Diletakkan di Luar Syarat Status Agar Selalu Muncul (Admin)
+                $add_act .= '<form action="/keluhan/' . $co->ID . '" method="post" id="del_confirm">
+                        ' . method_field("delete") . '
+                        ' . csrf_field() . '
+                        <button class="dropdown-item" onclick="return confirm(\'Apakah Anda yakin ingin menghapus keluhan ini?\')">Hapus</button>
+                    </form>';
 
                 // Struktur Dropdown Aksi
                 $act = '<div class="dropdown">
@@ -245,14 +248,12 @@ class TransactionComplaintController extends Controller
                 // Null-Safe agar tidak error jika relasi kosong
                 $namaPegawai = $co->employee ? '<a href="/pegawai/' . $co->NIP . '">' . $co->employee->Nama . '</a>' : '-';
                 $namaBarang = $co->inventory ? '<a href="/inventory-detail/' . $co->KodeBarang . '">' . $co->inventory->NamaBarang . '</a>' : '-';
-                
-                // INI YANG HILANG SEBELUMNYA
                 $kodeBarang = '<a href="/inventory-detail/' . $co->KodeBarang . '">' . $co->KodeBarang . '</a>';
 
                 $a = array(
                     'ID' => $co->ID,
                     'Tanggal' => $co->CreatedAt->format('d-m-Y'),
-                    'KodeBarang' => $kodeBarang, // Menambahkan KodeBarang agar jumlahnya pas 8
+                    'KodeBarang' => $kodeBarang, 
                     'Nama' => $namaPegawai,
                     'Barang' => $namaBarang,
                     'Detail' => $co->Keluhan,
@@ -264,6 +265,77 @@ class TransactionComplaintController extends Controller
             }
         }
         
+        echo json_encode($arr);
+    }
+
+    // FUNGSI KHUSUS UNTUK FILTER KELUHAN SISI USER (PEGAWAI)
+    public function listUser($bulan, $tahun)
+    {
+        $arr = array();
+        // Hanya panggil keluhan milik pegawai yang sedang login!
+        $comp = TransactionComplaint::where('NIP', Auth::user()->NIP)->get()->reverse();
+
+        foreach ($comp as $co) {
+            $matchBulan = ($bulan == 0) || ($co->CreatedAt->format('m') == $bulan);
+            $matchTahun = ($tahun == 0) || ($co->CreatedAt->format('Y') == $tahun);
+
+            if ($matchBulan && $matchTahun) {
+                $status = '';
+                $add_act = '';
+
+                // Atur Status 
+                if ($co->Status == 1) {
+                    $status = '<span class="badge light badge-info">Waiting</span>';
+                    
+                    // Tombol khusus status Waiting untuk User
+                    $add_act .= '<a class="dropdown-item" href="/keluhan/' . $co->ID . '/edit">Edit</a>
+                        <form action="/keluhan/' . $co->ID . '" method="post" id="del_confirm">
+                            ' . method_field("delete") . '
+                            ' . csrf_field() . '
+                            <button class="dropdown-item" onclick="return confirm(\'Yakin ingin menghapus keluhan ini?\')">Hapus</button>
+                        </form>';
+                } elseif ($co->Status == 2) {
+                    $status = '<span class="badge light badge-success">Maintanance</span>';
+                } elseif ($co->Status == 3) {
+                    $status = '<span class="badge light badge-primary">Finished</span>';
+                }
+
+                // Struktur Dropdown Aksi (Hanya muncul kalau statusnya 1 / Waiting)
+                $act = '';
+                if ($co->Status == 1) {
+                    $act = '<div class="dropdown">
+                        <button type="button" class="btn btn-success light sharp" data-toggle="dropdown">
+                            <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
+                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                    <rect x="0" y="0" width="24" height="24" />
+                                    <circle fill="#000000" cx="5" cy="12" r="2" />
+                                    <circle fill="#000000" cx="12" cy="12" r="2" />
+                                    <circle fill="#000000" cx="19" cy="12" r="2" />
+                                </g>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu">' . $add_act . '</div></div>';
+                }
+
+                // Null-Safe untuk relasi
+                $kodeBarang = '<a href="/inventory-detail/' . $co->KodeBarang . '">' . $co->KodeBarang . '</a>';
+                $namaBarang = $co->inventory ? '<a href="/inventory-detail/' . $co->KodeBarang . '">' . $co->inventory->NamaBarang . '</a>' : '-';
+                $lokasi = ($co->inventory && $co->inventory->room) ? $co->inventory->room->Ruangan : '-';
+
+                // Array ini pas 7 kolom (Sesuai dengan tabel Blade User)
+                $a = array(
+                    'KodeBarang' => $kodeBarang, 
+                    'Barang' => $namaBarang,
+                    'Lokasi' => $lokasi,
+                    'Tanggal' => $co->CreatedAt->format('d-m-Y'),
+                    'Detail' => $co->Keluhan,
+                    'Status' => $status,
+                    'act' => $act,
+                );
+                
+                array_push($arr, $a);
+            }
+        }
         echo json_encode($arr);
     }
 }

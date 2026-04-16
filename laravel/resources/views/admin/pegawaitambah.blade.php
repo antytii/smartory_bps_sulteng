@@ -12,7 +12,9 @@
                 </ol>
             </div>
         </div>
-        <form class="form-valide-pegawai" action="/pegawai" method="post" enctype="multipart/form-data">
+        
+        {{-- PERBAIKAN: Menghapus class form-valide-pegawai yang memblokir tombol submit --}}
+        <form action="/pegawai" method="post" enctype="multipart/form-data">
             @csrf
             <div class="row">
                 <div class="col-lg-12">
@@ -22,7 +24,6 @@
                         </div>
                         <div class="card-body">
                             <div class="form-validation">
-
                                 <div class="row">
                                     <div class="col-xl-12">
                                         <div class="form-group row">
@@ -30,7 +31,8 @@
                                                 <span class="text-danger">*</span>
                                             </label>
                                             <div class="col-lg-8">
-                                                <input type="text" class="form-control" id="NIP" name="NIP" value="">
+                                                {{-- PERBAIKAN: Tambah atribut required --}}
+                                                <input type="text" class="form-control" id="NIP" name="NIP" value="" required>
                                             </div>
                                         </div>
                                         <div class="form-group row">
@@ -38,7 +40,7 @@
                                                 <span class="text-danger">*</span>
                                             </label>
                                             <div class="col-lg-8">
-                                                <input type="text" class="form-control" id="Nama" name="Nama" value="">
+                                                <input type="text" class="form-control" id="Nama" name="Nama" value="" required>
                                             </div>
                                         </div>
                                         <div class="form-group row" id="qual">
@@ -46,7 +48,7 @@
                                                 <span class="text-danger">*</span>
                                             </label>
                                             <div class="col-lg-8">
-                                                <select class="form-control" id="KodeWilayah" name="KodeWilayah">
+                                                <select class="form-control" id="KodeWilayah" name="KodeWilayah" required>
                                                     <option value="">Pilih</option>
                                                     <option value="7200">BPS Provinsi Sulawesi Tengah</option>
                                                 </select>
@@ -57,11 +59,10 @@
                                                 <span class="text-danger">*</span>
                                             </label>
                                             <div class="col-lg-8">
-                                                <select class="form-control" id="KodeFungsi" name="KodeFungsi">
+                                                <select class="form-control" id="KodeFungsi" name="KodeFungsi" required>
                                                     <option value="">Pilih</option>
                                                     @foreach ($fungsi as $fung)
-                                                        <option value="{{ $fung->KodeFungsi }}">{{ $fung->Fungsi }}
-                                                        </option>
+                                                        <option value="{{ $fung->KodeFungsi }}">{{ $fung->Fungsi }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
@@ -71,17 +72,15 @@
                                                 <span class="text-danger">*</span>
                                             </label>
                                             <div class="col-lg-8">
-                                                <select class="form-control" id="KodeJabatan" name="KodeJabatan">
+                                                <select class="form-control" id="KodeJabatan" name="KodeJabatan" required>
                                                     <option value="">Pilih</option>
                                                     @foreach ($jabatan as $jab)
-                                                        <option value="{{ $jab->KodeJabatan }}">{{ $jab->NamaJabatan }}
-                                                        </option>
+                                                        <option value="{{ $jab->KodeJabatan }}">{{ $jab->NamaJabatan }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
                                         </div>
 
-                                        {{-- INI TAMBAHAN INPUT JABATAN FUNGSIONAL --}}
                                         <div class="form-group row">
                                             <label class="col-lg-3 col-form-label" for="JabatanFungsional">Jabatan Fungsional</label>
                                             <div class="col-lg-8">
@@ -96,7 +95,7 @@
                                             </label>
                                             <div class="col-lg-8">
                                                 <input type="text" class="form-control" id="Pangkat" name="Pangkat"
-                                                    value="">
+                                                    value="" required>
                                             </div>
                                         </div>
                                         <div class="form-group row">
@@ -105,7 +104,7 @@
                                             </label>
                                             <div class="col-lg-8">
                                                 <input type="text" class="form-control" id="Golongan" name="Golongan"
-                                                    value="">
+                                                    value="" required>
                                             </div>
                                         </div>
                                         <div class="form-group row">
@@ -113,7 +112,7 @@
                                                     class="text-danger">*</span></label>
                                             <div class="col-lg-8">
                                                 <input type="email" class="form-control" id="email" name="email" value=""
-                                                    placeholder="name@example.com">
+                                                    placeholder="name@example.com" required>
                                             </div>
                                         </div>
                                         <div class="form-group row">
@@ -144,7 +143,7 @@
                                             </label>
                                             <div class="col-lg-8">
                                                 <input type="text" class="form-control" id="Username" name="Username"
-                                                    value="">
+                                                    value="" required>
                                             </div>
                                         </div>
                                         <div class="form-group row">
@@ -153,7 +152,7 @@
                                             </label>
                                             <div class="col-lg-8">
                                                 <input type="password" class="form-control" id="password" name="password"
-                                                    value="123456">
+                                                    value="123456" required>
                                             </div>
                                         </div>
                                         <div class="form-group row">

@@ -10,7 +10,12 @@ class TransactionTransfer extends Model
 {
     use HasFactory;
     protected $table = 'transaksi_pemindahan';
+    
+    // PERBAIKAN: Beri tahu Laravel kalau ID ini Auto-Increment dan Angka
     protected $primaryKey = 'ID';
+    public $incrementing = true;
+    protected $keyType = 'int';
+    
     const CREATED_AT = 'CreatedAt';
     const UPDATED_AT = null;
 

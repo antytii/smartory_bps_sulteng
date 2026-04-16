@@ -15,6 +15,7 @@ use App\Http\Controllers\TransactionComplaintController;
 use App\Http\Controllers\TransactionMaintenanceController;
 use App\Models\Procurement;
 use App\Models\TransactionTransfer;
+use App\Http\Controllers\ManagementAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -65,6 +66,14 @@ Route::prefix('')->name('user.')->group(function () {
         // Route::put('/pegawai-update/{nip}', [EmployeeController::class, 'update_1']);
         Route::resource('/kategori', CategoryController::class);
         Route::resource('/pegawai', EmployeeController::class);
+        
+        Route::get('/management-admin', [ManagementAdminController::class, 'index']);
+        Route::put('/management-admin/{nip}/revoke', [ManagementAdminController::class, 'revoke']);
+        Route::get('/management-admin/list/{fungsi}', [ManagementAdminController::class, 'listAdmin']);
+
+        Route::get('/management-admin/create', [ManagementAdminController::class, 'create']);
+        Route::get('/management-admin/search/{nip}', [ManagementAdminController::class, 'searchNip']);
+        Route::post('/management-admin/store', [ManagementAdminController::class, 'store']);
     });
 });
 
@@ -132,6 +141,10 @@ Route::resource('/surat', SuratController::class);
 Route::get('surat-pdf', [SuratController::class, 'pdf']);
 Route::get('pemeliharaan/list/{id}/{id1}', [TransactionMaintenanceController::class, 'list']);
 Route::get('keluhan/list/{id}/{id1}', [TransactionComplaintController::class, 'list']);
+
+// ---> INI ROUTE BARU UNTUK FILTER KELUHAN SISI USER <---
+Route::get('keluhan/list-user/{bulan}/{tahun}', [TransactionComplaintController::class, 'listUser']);
+
 Route::post('/checkusername', [EmployeeController::class, 'checkusername']);
 Route::post('/checknim', [EmployeeController::class, 'checknim']);
 Route::post('/checkchief', [EmployeeController::class, 'checkchief']);

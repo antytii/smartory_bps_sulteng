@@ -162,9 +162,13 @@ let dataSet = [
     })
 
     function changeKeluhan() {
-        $('#example3').DataTable().destroy();
+        if ($.fn.DataTable.isDataTable('#example3')) {
+            $('#example3').DataTable().clear().destroy();
+        }
+
         var bulan = $('#bulan1').val();
         var tahun = $('#tahun1').val();
+
         $.ajax({
             type: 'GET',
             dataType: 'json',
@@ -174,34 +178,33 @@ let dataSet = [
                 $('#example3').DataTable({
                     order: [0, 'desc'],
                     data: data,
-                    columns: [{
-                            data: "ID"
+                    columns: [
+                        { data: "ID" 
                         },
-                        {
-                            data: "Nama"
+                        { data: "Tanggal" 
                         },
-                        {
-                            data: "Barang"
+                        { data: "KodeBarang" 
                         },
-                        {
-                            data: "Tanggal"
+                        { data: "Nama" 
                         },
-                        {
-                            data: "Detail"
+                        { data: "Barang" 
                         },
-                        {
-                            data: "Status"
+                        { data: "Detail" 
                         },
-                        {
-                            data: "act"
+                        { data: "Status" 
+                        },
+                        { data: "act" 
                         }
                     ],
+                    language: {
+                        emptyTable: "Tidak ada data keluhan pada periode ini."
+                    }
                 });
             },
             error: function () {
-                alert("Gagagl me-load data");
+                alert("Gagal me-load data");
             }
-        })
+        });
     }
 
 })(jQuery);

@@ -196,15 +196,14 @@ class InventoryController extends Controller
             $transfer = new TransactionTransfer;
             $nomor = TransactionTransfer::where('Tahun', date('Y'))->count();
             $nomor = $nomor + 1;
+            
+            // PERBAIKAN TYPO DI SINI
             $html = view('admin.suratbast', [
                 'action' => 'surat',
                 'request' => $request,
                 'nomor' => $nomor,
                 'offices' => Office::all(),
-                'chiefjkcckd
-                kcjdlsj
-                dsld
-                kd' => Employee::where('KodeWilayah', $procurement->KodeWilayah)->get(),
+                'chief' => Employee::where('KodeWilayah', $procurement->KodeWilayah)->get(),
                 'owner' => Employee::find($request->PemilikSekarang),
                 'proc' => $procurement,
                 'invent' => $invent,
@@ -437,7 +436,7 @@ class InventoryController extends Controller
                     $transfer->SuratBast = 'surat-bast/' . $nomor . '-' . $invent->KodeBarang . '-' . date('Y') . '-BAST.pdf';
                     $transfer->KodeBarang = $invent->KodeBarang;
                     $transfer->PemilikSebelumnya = $invent->PemilikSekarang;
-                    $transfer->PemilikBaru = $request->PemilikSekarang;
+                    $transfer->PemilikBaru = null;
                     $transfer->NomorSurat = $nomor;
                     $transfer->Tahun = date('Y');
                     $transfer->save();
@@ -702,7 +701,7 @@ class InventoryController extends Controller
             $history->push((object)[
                 'tanggal' => $k->CreatedAt,
                 'uraian' => 'Pelaporan Keluhan: ' . ($k->Keluhan ?? 'Kerusakan dilaporkan'),
-                'masuk' => 0,
+                'masuk' => 1,
                 'keluar' => 0,
                 'keterangan' => 'Pelapor: ' . ($k->employee->Nama ?? $k->NIP)
             ]);
@@ -714,7 +713,7 @@ class InventoryController extends Controller
             $history->push((object)[
                 'tanggal' => $p->TanggalMulai,
                 'uraian' => 'Pemeliharaan: ' . ($p->CatatanPemeliharaan ?? 'Servis rutin / Perbaikan'),
-                'masuk' => 0,
+                'masuk' => 1,
                 'keluar' => 0,
                 'keterangan' => $p->TanggalSelesai ? 'Selesai: ' . \Carbon\Carbon::parse($p->TanggalSelesai)->format('d-m-Y') : 'Sedang diproses'
             ]);

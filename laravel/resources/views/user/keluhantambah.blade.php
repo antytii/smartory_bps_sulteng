@@ -20,7 +20,7 @@
                 </div>
                 <div class="card-body">
                     <div class="form-validation">
-                        <form class="form-valide2" action="/keluhan/" method="post">
+                        <form class="form-valide2" action="/keluhan" method="post">
                             @csrf
                             <div class="row">
                                 <div class="col-xl-12">

@@ -17,7 +17,6 @@
                         <div class="row">
                             <div class="col-11 mt-lg-0">
                                 <div class="product-detail-content">
-                                    <!--Product details-->
                                     <div class="new-arrival-content pr">
                                         <div class="row mb-1">
                                             <div class="col-lg-3 col-md-4 col-6">
@@ -134,6 +133,9 @@
                                     </div>
                                 </div>
                             </div>
+                            
+                            {{-- PERBAIKAN: Bungkus seluruh kolom titik tiga dengan IF Status == 1 --}}
+                            @if ($needs->Status == 1)
                             <div class="col-1">
                                 <div class="dropdown">
                                     <button type="button" class="btn btn-light light sharp" data-toggle="dropdown">
@@ -147,18 +149,18 @@
                                         </svg>
                                     </button>
                                     <div class="dropdown-menu">
-                                        @if ($needs->Status == 1)
-                                            <a class="dropdown-item" href="/kebutuhan/{{ $needs->ID }}/edit">Edit</a>
-                                            <form action="/kebutuhan/{{ $needs->ID }}" method="post">
-                                                @method('delete')
-                                                @csrf
-                                                <button class="dropdown-item"
-                                                    onclick="return confirm('are you sure?')">Hapus</button>
-                                            </form>
-                                        @endif
+                                        <a class="dropdown-item" href="/kebutuhan/{{ $needs->ID }}/edit">Edit</a>
+                                        <form action="/kebutuhan/{{ $needs->ID }}" method="post">
+                                            @method('delete')
+                                            @csrf
+                                            <button class="dropdown-item"
+                                                onclick="return confirm('Apakah Anda yakin ingin menghapus permintaan ini?')">Hapus</button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
+                            @endif
+                            
                         </div>
                     </div>
                 </div>

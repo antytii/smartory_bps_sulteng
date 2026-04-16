@@ -2,6 +2,10 @@
             Sidebar start
 ***********************************-->
 
+<!--**********************************
+            Sidebar start
+***********************************-->
+
 <div class="deznav">
     <div class="deznav-scroll">
         <ul class="metismenu" id="menu">
@@ -9,9 +13,6 @@
                     <i class="flaticon-381-networking"></i>
                     <span class="nav-text">Dashboard</span>
                 </a>
-                {{-- <ul aria-expanded="false">
-                    <a href="{!! url('/admin/home'); !!}">Dashboard</a>
-                </ul> --}}
             </li>
             <li class="@yield('inventory')"><a class="ai-icon" href="{!! url('/inventory') !!}" aria-expanded="false">
                     <i class="flaticon-381-box"></i>
@@ -53,6 +54,15 @@
                     <span class="nav-text">Pegawai</span>
                 </a>
             </li>
+            
+            {{-- TAMBAHAN MENU BARU: MANAGEMENT ADMIN --}}
+            <li><a class="ai-icon" href="{!! url('/management-admin') !!}" aria-expanded="false">
+                    <i class="flaticon-381-user-9"></i>
+                    <span class="nav-text">Management</span>
+                </a>
+            </li>
+
         </ul>
     </div>
 </div>
+

@@ -10,7 +10,12 @@ class TransactionNeed extends Model
 {
     use HasFactory;
     protected $table = 'transaksi_kebutuhan';
+    
+    // PERBAIKAN: Beri tahu Laravel kalau ID ini Auto-Increment dan Angka
     protected $primaryKey = 'ID';
+    public $incrementing = true;
+    protected $keyType = 'int';
+    
     const CREATED_AT = 'CreatedAt';
     const UPDATED_AT = null;
 
@@ -31,6 +36,7 @@ class TransactionNeed extends Model
 
     public function function_(): BelongsTo
     {
+        // PERBAIKAN: Menambahkan kembali ::class yang sempat tertinggal
         return $this->belongsTo(Function_::class, 'KodeFungsi', 'KodeFungsi');
     }
 
@@ -38,9 +44,4 @@ class TransactionNeed extends Model
     {
         return $this->belongsTo(SubCategory::class, 'KodeSubKategori', 'KodeSubKategori');
     }
-
-    // public function inventory(): BelongsTo
-    // {
-    //     return $this->belongsTo(Inventory::class, 'KodeBarang', 'KodeBarang');
-    // }
 }

@@ -44,7 +44,7 @@
                                             <div class="col-lg-8">
                                                 <select class="form-control" id="KodeWilayah" name="KodeWilayah">
                                                     <option value="">Pilih</option>
-                                                    <option value="7200">BPS Kabupaten Donggala</option>
+                                                    <option value="7200">BPS  Provinsi Sulawesi Tengah</option>
                                                     {{-- @foreach ($offices as $off)
                                                 <option value="{{ $off->KodeWilayah }}">{{ $off->NamaKantor }}</option>
                                                 @endforeach --}}

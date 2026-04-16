@@ -12,7 +12,12 @@ class Procurement extends Model
 {
     use HasFactory;
     protected $table = 'pengadaan';
+    
+    // PERBAIKAN: Beri tahu Laravel kalau ID ini Auto-Increment dan Angka
     protected $primaryKey = 'ID';
+    public $incrementing = true;
+    protected $keyType = 'int';
+    
     public $timestamps = false;
     protected $fillable = ['IdSupplier'];
     protected $casts = ['TanggalPengadaan' => 'date:Y-m-d'];
